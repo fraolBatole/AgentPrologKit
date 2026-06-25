@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prologkit"
+version = "0.1.0"
+description = "A clean Python and CLI interface for authoring and querying SWI-Prolog, built for agents."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "FixPattern" }]
+keywords = ["prolog", "swi-prolog", "mqi", "logic-programming", "llm", "agents"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Prolog",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "License :: OSI Approved :: MIT License",
+]
+dependencies = ["swiplserver>=1.0.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+prologkit = "prologkit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/FixPattern/prologkit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
