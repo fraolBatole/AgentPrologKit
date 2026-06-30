@@ -78,7 +78,7 @@ def test_write_materializes_in_memory_program(tmp_path):
 def test_provenance_companion_written_atomically(tmp_path):
     path = tmp_path / "facts.pl"
     # Wrap the predicate name in Atom so it renders bare (a plain str would be a
-    # quoted atom) -- mirrors SpecTrace's evidence/5 row where Pred is a bare atom.
+    # quoted atom) -- mirrors evidence/5 rows where Pred is a bare atom.
     prov = Provenance(
         predicate="evidence",
         builder=lambda pred, args, meta: [args[0], Atom(pred), meta["file"], meta["line"]],
