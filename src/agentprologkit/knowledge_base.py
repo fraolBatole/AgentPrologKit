@@ -1,13 +1,15 @@
 """The high-level facade: author Prolog and query it in one object.
 
 A :class:`KnowledgeBase` ties the durable authoring surface
-(:class:`~prologkit.program.Program`) to a live engine
-(:class:`~prologkit.engine.Engine`). You ``load`` static logic files (rules,
+(:class:`~agentprologkit.program.Program`) to a live engine
+(:class:`~agentprologkit.engine.Engine`). You ``load`` static logic files (rules,
 reasoning), ``add_fact`` / ``add_rule`` your own observations, then ``query``.
 
-Authored terms are mirrored into the live engine with ``assertz`` rather than by
-re-consulting the working file. That sidesteps the SWI gotcha where clauses of a
-dynamic predicate split across separately consulted files clobber one another.
+Opening a knowledge base on an existing ``.pl`` file loads that file, so facts
+written by an earlier run are queryable immediately. The working file and all
+authored terms live in the engine as *dynamic* clauses (via ``assertz``), which
+is what lets an agent keep adding to predicates it loaded from disk -- a
+consulted (static) predicate would reject later asserts.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from .engine import Engine
-from .program import AddResult, Program, Provenance
+from .program import AddResult, Program
 from .schema import Schema
 
 __all__ = ["KnowledgeBase"]
@@ -27,11 +29,12 @@ class KnowledgeBase:
 
     Args:
         path: working ``.pl`` file for authored facts/rules (``None`` = in
-            memory until :meth:`save`).
+            memory until :meth:`save`). If the file already exists, its
+            contents are loaded when the engine starts.
         schema: optional controlled vocabulary for ``add_fact``.
-        provenance: optional companion-fact configuration.
         header: optional header text for the working file.
-        prolog_path / query_timeout: forwarded to the engine.
+        prolog_path / query_timeout: forwarded to the engine (queries time out
+            after 10 seconds by default; pass ``None`` for no limit).
         autoload: when True (default), authored terms are asserted into a
             running engine immediately so queries see them.
     """
@@ -41,23 +44,23 @@ class KnowledgeBase:
         path: str | Path | None = None,
         *,
         schema: Schema | None = None,
-        provenance: Provenance | None = None,
         header: str | None = None,
         prolog_path: str | None = None,
-        query_timeout: float | None = None,
+        query_timeout: float | None = 10.0,
         autoload: bool = True,
     ) -> None:
-        self.program = Program(path, schema=schema, provenance=provenance, header=header)
+        self.program = Program(path, schema=schema, header=header)
         self.engine = Engine(prolog_path=prolog_path, query_timeout=query_timeout)
         self.autoload = autoload
         self._sources: list[Path] = []
         self._consulted = 0
         self._asserted = 0
+        self._file_loaded = False
 
     # -- authoring -----------------------------------------------------------
-    def add_fact(self, predicate: str, args: Sequence = (), *, meta: dict | None = None) -> AddResult:
+    def add_fact(self, predicate: str, args: Sequence = ()) -> AddResult:
         """Author a fact; mirror it into a running engine when autoload is on."""
-        result = self.program.add_fact(predicate, args, meta=meta)
+        result = self.program.add_fact(predicate, args)
         if result.ok and self.autoload and self.engine.running:
             self._sync()
         return result
@@ -99,6 +102,7 @@ class KnowledgeBase:
         self.engine.stop()
         self._consulted = 0
         self._asserted = 0
+        self._file_loaded = False
 
     def __enter__(self) -> "KnowledgeBase":
         return self.start()
@@ -110,6 +114,15 @@ class KnowledgeBase:
     # -- internals -----------------------------------------------------------
     def _sync(self) -> None:
         """Reconcile the live engine with sources loaded and clauses authored."""
+        if not self._file_loaded:
+            path = self.program.path
+            if path is not None and path.exists():
+                # Load the working file dynamically so its predicates stay
+                # assertable. Clauses authored this session are already in the
+                # file, so mark them asserted to avoid loading them twice.
+                self.engine.consult(path, dynamic=True)
+                self._asserted = len(self.program.clauses)
+            self._file_loaded = True
         for source in self._sources[self._consulted:]:
             self.engine.consult(source)
         self._consulted = len(self._sources)

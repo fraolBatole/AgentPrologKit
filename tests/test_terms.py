@@ -2,9 +2,9 @@
 
 import pytest
 
-from prologkit import Atom, Clause, Compound, Not, Var, render_clause, render_term
-from prologkit.errors import TermError
-from prologkit.terms import clause_from_json, format_atom, quote_atom, term_from_json
+from agentprologkit import Atom, Clause, Compound, Not, Var, render_clause, render_term
+from agentprologkit.errors import TermError
+from agentprologkit.terms import clause_from_json, format_atom, quote_atom, term_from_json
 
 
 def test_str_is_always_a_quoted_atom():

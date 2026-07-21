@@ -1,7 +1,9 @@
 """Schema validation and durable program authoring (no swipl needed)."""
 
-from prologkit import Atom, Compound, Program, Provenance, Schema, Var
-from prologkit.schema import ARITY_MISMATCH, UNKNOWN_PREDICATE
+import pytest
+
+from agentprologkit import Compound, Program, Schema, Var
+from agentprologkit.schema import ARITY_MISMATCH, UNKNOWN_PREDICATE
 
 
 def test_schema_accepts_declared_signature():
@@ -75,27 +77,22 @@ def test_write_materializes_in_memory_program(tmp_path):
     assert "b(X) :-\n    a(X).\n" in text
 
 
-def test_provenance_companion_written_atomically(tmp_path):
-    path = tmp_path / "facts.pl"
-    # Wrap the predicate name in Atom so it renders bare (a plain str would be a
-    # quoted atom) -- mirrors evidence/5 rows where Pred is a bare atom.
-    prov = Provenance(
-        predicate="evidence",
-        builder=lambda pred, args, meta: [args[0], Atom(pred), meta["file"], meta["line"]],
-    )
-    program = Program(path, provenance=prov)
-    result = program.add_fact("tool_handler", ["h_read"], meta={"file": "s.py", "line": 42})
-    assert result.ok
-    assert len(result.clauses) == 2
-    text = path.read_text()
-    assert "tool_handler('h_read').\n" in text
-    assert "evidence('h_read', tool_handler, 's.py', 42).\n" in text
+def test_write_refuses_to_overwrite_a_foreign_file(tmp_path):
+    path = tmp_path / "prior.pl"
+    path.write_text("old_fact(a).\n")
+    program = Program(path)
+    program.add_fact("new_fact", ["b"])  # appending is fine
+    with pytest.raises(FileExistsError):
+        program.write()
+    # The earlier run's fact must survive.
+    assert "old_fact(a)." in path.read_text()
 
 
-def test_provenance_skipped_without_meta(tmp_path):
-    path = tmp_path / "facts.pl"
-    prov = Provenance(predicate="evidence", builder=lambda p, a, m: [a[0]])
-    program = Program(path, provenance=prov)
-    result = program.add_fact("tool_handler", ["h_read"])  # no meta
-    assert len(result.clauses) == 1
-    assert "evidence" not in path.read_text()
+def test_write_allows_rewriting_a_file_it_created(tmp_path):
+    path = tmp_path / "own.pl"
+    program = Program(path, header="% mine")
+    program.add_fact("a", ["x"])
+    out = program.write()
+    text = out.read_text()
+    assert text.count("% mine") == 1
+    assert "a('x').\n" in text

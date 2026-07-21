@@ -1,4 +1,4 @@
-"""prologkit -- a clean Python (and CLI) interface for authoring and querying
+"""agentprologkit -- a clean Python (and CLI) interface for authoring and querying
 SWI-Prolog, designed so any program (or an LLM agent) can drive Prolog without
 touching its surface syntax.
 
@@ -16,13 +16,14 @@ from .engine import Engine
 from .errors import (
     EngineError,
     PrologError,
-    PrologKitError,
+    AgentPrologKitError,
+    QueryTimeout,
     SchemaError,
     TermError,
 )
 from .knowledge_base import KnowledgeBase
-from .program import AddResult, Program, Provenance
-from .schema import PredicateSpec, Schema, Vocabulary
+from .program import AddResult, Program
+from .schema import PredicateSpec, Schema
 from .terms import (
     Atom,
     Clause,
@@ -42,10 +43,8 @@ __all__ = [
     "Program",
     "Engine",
     "AddResult",
-    "Provenance",
     # schema
     "Schema",
-    "Vocabulary",
     "PredicateSpec",
     # terms
     "Var",
@@ -56,9 +55,10 @@ __all__ = [
     "render_term",
     "render_clause",
     # errors
-    "PrologKitError",
+    "AgentPrologKitError",
     "TermError",
     "SchemaError",
     "EngineError",
+    "QueryTimeout",
     "PrologError",
 ]

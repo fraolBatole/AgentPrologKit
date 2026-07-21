@@ -1,8 +1,8 @@
 """Optional fact-schema validation.
 
 A :class:`Schema` is an allowlist of ``predicate/arity`` signatures. When a
-:class:`~prologkit.program.Program` or
-:class:`~prologkit.knowledge_base.KnowledgeBase` is given a schema, every
+:class:`~agentprologkit.program.Program` or
+:class:`~agentprologkit.knowledge_base.KnowledgeBase` is given a schema, every
 ``add_fact`` is validated against it and rejected (with a structured error)
 before any Prolog is rendered. This moves the kind of checks that an embedded
 ``add_fact/5`` helper used to do in Prolog into Python, with machine-readable
@@ -20,7 +20,7 @@ from typing import Iterable, Sequence
 
 from .errors import SchemaError
 
-__all__ = ["PredicateSpec", "Schema", "Vocabulary", "UNKNOWN_PREDICATE", "ARITY_MISMATCH"]
+__all__ = ["PredicateSpec", "Schema", "UNKNOWN_PREDICATE", "ARITY_MISMATCH"]
 
 # Structured SchemaError codes.
 UNKNOWN_PREDICATE = "unknown_predicate"
@@ -86,7 +86,3 @@ class Schema:
                 expected=sorted(allowed),
                 got=got,
             )
-
-
-# A vocabulary is just a schema; the alias reads better in some domains.
-Vocabulary = Schema
