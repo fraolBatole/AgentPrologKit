@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentprologkit"
-version = "0.1.0"
+version = "0.1.1"
 description = "A clean Python and CLI interface for authoring and querying SWI-Prolog, built for agents."
 readme = "README.md"
 requires-python = ">=3.10"

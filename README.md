@@ -52,29 +52,12 @@ Requirements:
 - [SWI-Prolog](https://www.swi-prolog.org/) >= 8.4.2 on `PATH` — only needed
   to *run queries*; authoring facts/rules to a `.pl` file works without it.
 
-`agentprologkit` isn't published on PyPI, so `pip install agentprologkit`
-won't work. Run it straight from a checkout instead:
-
 ```bash
-git clone https://github.com/fraolBatole/AgentPrologKit.git
-cd AgentPrologKit
+pip install agentprologkit
 ```
 
-Querying (`Engine` / `KnowledgeBase.query`) additionally needs the
-`swiplserver` client — that's how agentprologkit talks to a running `swipl`
-process:
-
-```bash
-pip install swiplserver
-```
-
-If you'd rather install `agentprologkit` itself (e.g. to get the
-`agentprologkit` CLI command on `PATH`), use an editable install from the
-checkout:
-
-```bash
-pip install -e .
-```
+This installs everything needed, including `swiplserver` (the client behind
+`Engine` / `KnowledgeBase.query`) and the `agentprologkit` CLI.
 
 ## Example: is this agent run safe?
 
@@ -158,8 +141,8 @@ fresh, as `test.py` does).
 
 ## CLI
 
-Available as `agentprologkit ...` after `pip install -e .`, or straight from a
-checkout with no install:
+Available as `agentprologkit ...` after `pip install agentprologkit`, or
+straight from a checkout with no install:
 
 ```bash
 PYTHONPATH=src python3 -m agentprologkit.cli ...
